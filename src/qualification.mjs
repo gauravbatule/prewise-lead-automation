@@ -4,7 +4,7 @@ export const schema = JSON.parse(readFileSync(new URL('../prompts/schema.json', 
 export const empty = () => ({ need: null, budget: null, timeline: null, decisionMaker: null, company: null, location: null, safety: 'clear' });
 export const mask = (text) => text
   .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, '[email]')
-  .replace(/(?<![\w?])(?:\+?\d[\d ()-]{7,}\d)(?!\w)/g, '[number]')
+  .replace(/(?<![\w₹])(?:\+?\d[\d ()-]{7,}\d)(?!\w)/g, '[number]')
   .replace(/(?<!\w)@[\w.]+/g, '[handle]');
 
 export function safety(text) {
@@ -30,18 +30,18 @@ function offline(text, version) {
   for (const turn of text.split('\n')) {
     const extended = version === 'v2';
     if (/\b(?:college assignment|student project|buy followers|buy our|plumbing|pizza delivery|gaming cheats)\b/i.test(turn)) result.need = 'out_of_scope';
-    else if (/\b(?:website|web app|landing page|e-commerce|wordpress)\b/i.test(turn) || (extended && /websit|???????/i.test(turn))) result.need = 'web';
-    else if (/\b(?:automation|automate|workflow|n8n)\b/i.test(turn) || (extended && /automtion|???????/i.test(turn))) result.need = 'automation';
+    else if (/\b(?:website|web app|landing page|e-commerce|wordpress)\b/i.test(turn) || (extended && /websit|वेबसाइट/i.test(turn))) result.need = 'web';
+    else if (/\b(?:automation|automate|workflow|n8n)\b/i.test(turn) || (extended && /automtion|ऑटोमेशन/i.test(turn))) result.need = 'automation';
     else if (/\b(?:dashboard|analytics|data pipeline|reporting)\b/i.test(turn) || (extended && /dashbord/i.test(turn))) result.need = 'data';
     else if (/\b(?:security review|security audit|hardening)\b/i.test(turn)) result.need = 'security';
     if (/\b(?:budget undecided|budget unknown|no budget yet|budget pending|budget not approved)\b/i.test(turn)) result.budget = null;
     else if (/\bno budget\b/i.test(turn)) result.budget = 'unfunded';
-    else if (/\b(?:approved budget|budget approved|funds approved|budget is funded)\b|?\s*\d|(?:INR|Rs\.?)\s*\d/i.test(turn)) result.budget = 'funded';
-    if (/\b(?:this week|next week|asap|within (?:[1-9]|[12]\d|30) days|in (?:two|three) weeks|by friday)\b/i.test(turn) || (extended && /iss hafte|?? ????????/i.test(turn))) result.timeline = 'urgent';
+    else if (/\b(?:approved budget|budget approved|funds approved|budget is funded)\b|₹\s*\d|(?:INR|Rs\.?)\s*\d/i.test(turn)) result.budget = 'funded';
+    if (/\b(?:this week|next week|asap|within (?:[1-9]|[12]\d|30) days|in (?:two|three) weeks|by friday)\b/i.test(turn) || (extended && /iss hafte|या आठवड्यात/i.test(turn))) result.timeline = 'urgent';
     else if (/\b(?:next quarter|in (?:two|three|six) months)\b/i.test(turn)) result.timeline = 'planned';
     else if (/\b(?:just browsing|just exploring|no deadline)\b/i.test(turn)) result.timeline = 'exploring';
     if (/\b(?:cannot approve|need my manager to approve|not the owner)\b/i.test(turn)) result.decisionMaker = 'no';
-    else if (/\b(?:I own|I am the owner|I'm the founder|I can approve|I make the decision)\b/i.test(turn) || (extended && /mi owner aahe|?? ???? ???/i.test(turn))) result.decisionMaker = 'yes';
+    else if (/\b(?:I own|I am the owner|I'm the founder|I can approve|I make the decision)\b/i.test(turn) || (extended && /mi owner aahe|मी मालक आहे/i.test(turn))) result.decisionMaker = 'yes';
     result.company = turn.match(/\bCompany:\s*([\p{L}\p{N} &-]{1,70})/iu)?.[1].trim() ?? result.company;
     result.location = turn.match(/\bLocation:\s*([\p{L} -]{1,50})/iu)?.[1].trim() ?? result.location;
   }
