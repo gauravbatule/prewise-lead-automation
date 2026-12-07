@@ -1,0 +1,48 @@
+name: Verify lead automation
+on:
+  push:
+  pull_request:
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      - run: npm run eval
+
+  n8n-webhooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install n8n from npm
+        run: npm install --prefix "$RUNNER_TEMP/prewise-n8n" n8n
+      - name: Replay through n8n
+        env:
+          N8N_DIAGNOSTICS_ENABLED: 'false'
+          N8N_VERSION_NOTIFICATIONS_ENABLED: 'false'
+          EVAL_WEBHOOK_ORIGIN: http://127.0.0.1:5678
+          EVAL_PROMPT_VERSION: v2
+        run: |
+          set -eu
+          export N8N_USER_FOLDER="$RUNNER_TEMP/prewise-n8n-data"
+          export CRM_PATH="$RUNNER_TEMP/prewise-ci.sqlite"
+          bin="$RUNNER_TEMP/prewise-n8n/node_modules/.bin/n8n"
+          node src/server.mjs > "$RUNNER_TEMP/backend.log" 2>&1 &
+          backend=$!
+          n8n_pid=$backend
+          trap 'kill "$backend" "$n8n_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/backend.log" "$RUNNER_TEMP/n8n.log" 2>/dev/null || true' EXIT
+          "$bin" import:workflow --input=n8n/prewise-intake.json
+          "$bin" publish:workflow --id=prewiseLeadIntake
+          "$bin" start > "$RUNNER_TEMP/n8n.log" 2>&1 &
+          n8n_pid=$!
+          curl --fail --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:5678/healthz/readiness
+          npm run eval
+          node --input-type=module -e "import fs from 'node:fs'; const r=JSON.parse(fs.readFileSync('eval/live/webhook-v2.json')); if(r.runs[0].failures.length) process.exit(1)"
