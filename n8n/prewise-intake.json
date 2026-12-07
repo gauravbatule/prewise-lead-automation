@@ -1,0 +1,175 @@
+{
+  "id": "prewiseLeadIntake",
+  "name": "Prewise Lead Intake",
+  "nodes": [
+    {
+      "id": "01417d21-9340-459d-a03f-66e3263a0f4b",
+      "name": "Instagram intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "prewise-instagram",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "eade4796-6a1c-4b1d-8e78-da8b46b75d7a"
+    },
+    {
+      "id": "7bfa9cc8-5e33-4280-9cba-fe6b4641c1a1",
+      "name": "Set Instagram source",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(item => ({json:{...item.json.body,source:'instagram'}}));"
+      }
+    },
+    {
+      "id": "7ad423da-e8ac-49dd-b2df-052267f30a28",
+      "name": "Website intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "prewise-website",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "4e25137b-f053-4a08-bb86-182f54646610"
+    },
+    {
+      "id": "26464fdf-d845-42fb-82ad-22d33f6529fc",
+      "name": "Set Website source",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(item => ({json:{...item.json.body,source:'website'}}));"
+      }
+    },
+    {
+      "id": "3c8ef225-6028-4586-9b9d-d887fde0b2f5",
+      "name": "Qualification and CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        490,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/api/leads",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 27000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "1e6db1cf-7351-46c1-be26-8998f3987c48",
+      "name": "Return score and disposition",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        730,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Instagram intake": {
+      "main": [
+        [
+          {
+            "node": "Set Instagram source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Instagram source": {
+      "main": [
+        [
+          {
+            "node": "Qualification and CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website intake": {
+      "main": [
+        [
+          {
+            "node": "Set Website source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Website source": {
+      "main": [
+        [
+          {
+            "node": "Qualification and CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualification and CRM": {
+      "main": [
+        [
+          {
+            "node": "Return score and disposition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {}
+}

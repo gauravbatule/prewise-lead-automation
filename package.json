@@ -1,0 +1,12 @@
+{
+  "name": "prewise-lead-automation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.15" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.mjs",
+    "eval": "node --env-file-if-exists=.env eval/run.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

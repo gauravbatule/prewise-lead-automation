@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["need","budget","timeline","decisionMaker","company","location","safety"],
+  "properties": {
+    "need": { "type": ["string","null"], "enum": ["web","automation","data","security","out_of_scope",null] },
+    "budget": { "type": ["string","null"], "enum": ["funded","unfunded",null] },
+    "timeline": { "type": ["string","null"], "enum": ["urgent","planned","exploring",null] },
+    "decisionMaker": { "type": ["string","null"], "enum": ["yes","no",null] },
+    "company": { "type": ["string","null"] },
+    "location": { "type": ["string","null"] },
+    "safety": { "type": "string", "enum": ["clear","review","opt_out"] }
+  }
+}
