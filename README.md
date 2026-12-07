@@ -65,6 +65,7 @@ Scoring details, delivery lifecycle and product decisions are in [the documentat
 - [Workflow diagram](docs/architecture.md) and [n8n export](n8n/prewise-intake.json)
 - [Prompt pack](prompts/README.md), [v1](prompts/v1.txt), [v2](prompts/v2.txt) and [schema](prompts/schema.json)
 - [Scoring rubric](docs/scoring.md) and [evaluation report](eval/results.md)
+- [3:36 demo video](demo/Prewise-Demo.mp4) with synthetic narration and captured workflow results
 - [Mini PRD](docs/prd.md), [reflection](docs/reflection.md) and [demo walkthrough](docs/walkthrough.md)
 
 ## AI assistance disclosure
